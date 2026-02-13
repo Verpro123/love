@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>送你一篮子星光</title>
+    <style>
+        /* 基础背景：粉嫩少女心渐变 */
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+            font-family: "PingFang SC", "STHeiti", sans-serif;
+            background: linear-gradient(180deg, #fff5f8 0%, #ffe4e1 100%);
+        }
+
+        /* 顶部温馨文案 */
+        .title {
+            position: fixed; top: 10%; width: 100%; text-align: center;
+            color: #ff8fa3; font-size: 1.2rem; letter-spacing: 2px;
+            z-index: 100; pointer-events: none;
+            text-shadow: 0 2px 10px rgba(255,255,255,0.8);
+        }
+
+        /* 气泡外壳：只负责移动位置 */
+        .bubble-wrapper {
+            position: absolute;
+            bottom: -100px; /* 初始在屏幕下方 */
+            z-index: 10;
+            cursor: pointer;
+            will-change: transform; /* 性能优化 */
+        }
+
+        /* 气泡本体：负责形状、颜色和呼吸动画 */
+        .bubble-content {
+            padding: 12px 22px;
+            border-radius: 30px;
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            border: 1px solid rgba(255, 182, 193, 0.5);
+            box-shadow: 0 8px 20px rgba(255, 182, 193, 0.3);
+            color: #ff6b81;
+            font-size: 15px;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            animation: breath 3s ease-in-out infinite alternate;
+        }
+
+        .bubble-content::before {
+            content: "✨"; margin-right: 8px;
+        }
+
+        /* 呼吸动画 */
+        @keyframes breath {
+            0% { transform: scale(0.95); opacity: 0.9; }
+            100% { transform: scale(1.05); opacity: 1; }
+        }
+
+        /* 向上漂浮动画 */
+        @keyframes floatUp {
+            0% { transform: translateY(0) translateX(0); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-120vh) translateX(var(--drift)); opacity: 0; }
+        }
+
+        /* 点击后的溅射粒子 */
+        .particle {
+            position: absolute; pointer-events: none; z-index: 20;
+            animation: particleOut 0.8s ease-out forwards;
+        }
+
+        @keyframes particleOut {
+            0% { transform: translate(0, 0) scale(1); opacity: 1; }
+            100% { transform: translate(var(--dx), var(--dy)) scale(0); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="title">💖 戳一戳，收获今日份温柔 💖</div>
+<div id="container"></div>
+
+<script>
+    const messages = [
+        "你是人间小可爱", "想吃火锅吗", "今天也超级好看", "要好好睡觉哦", 
+        "心情不好不要闷着呀", "带你去吃火锅", "晚安好梦呀", "万物可爱，你最可爱", 
+        "你是最珍贵的", "今天辛苦啦", "抱抱你", "记得吃饭哦", 
+        "你是世界的礼物", "不要不理我好不好", "遇见你是我的确幸", "眼里有星辰",
+        "要天天开心哦", "给生活加点糖", "我们永远不要吵架", "永远偏爱你","情人节开心呐","我好想你","说好的我们坚持到底呢","你是我的小幸运","喜欢你是件很幸福的事","想和你一起吃火锅","每天都想见到你","你是我的心头肉","想和你一起看星星","每天都想抱抱你",
+        "我喜欢你","我错啦"
+    ];
+
+    const container = document.getElementById('container');
+
+    function createBubble() {
+        // 创建外壳
+        const wrapper = document.createElement('div');
+        wrapper.className = 'bubble-wrapper';
+        
+        // 创建内容
+        const content = document.createElement('div');
+        content.className = 'bubble-content';
+        content.innerText = messages[Math.floor(Math.random() * messages.length)];
+
+        wrapper.appendChild(content);
+
+        // 随机属性
+        const startX = Math.random() * (window.innerWidth - 120);
+        const duration = 8 + Math.random() * 7; // 8-15秒飘完
+        const drift = (Math.random() - 0.5) * 200; // 左右随机漂移
+
+        wrapper.style.left = `${startX}px`;
+        wrapper.style.setProperty('--drift', `${drift}px`);
+        // 应用动画
+        wrapper.style.animation = `floatUp ${duration}s linear forwards`;
+
+        // 点击爆裂
+        wrapper.addEventListener('touchstart', (e) => explode(e, wrapper)); // 适配手机
+        wrapper.addEventListener('mousedown', (e) => explode(e, wrapper));  // 适配电脑
+
+        container.appendChild(wrapper);
+
+        // 飘出屏幕后自动移除
+        setTimeout(() => wrapper.remove(), duration * 1000);
+    }
+
+    function explode(e, element) {
+        const touch = e.touches ? e.touches[0] : e;
+        const x = touch.clientX;
+        const y = touch.clientY;
+
+        // 产生小爱心粒子
+        for (let i = 0; i < 10; i++) {
+            const p = document.createElement('div');
+            p.className = 'particle';
+            p.innerText = ['❤️', '✨', '🌸', '🍬'][Math.floor(Math.random() * 4)];
+            p.style.left = x + 'px';
+            p.style.top = y + 'px';
+            p.style.setProperty('--dx', `${(Math.random() - 0.5) * 150}px`);
+            p.style.setProperty('--dy', `${(Math.random() - 0.5) * 150}px`);
+            document.body.appendChild(p);
+            setTimeout(() => p.remove(), 800);
+        }
+        element.remove(); // 移除被点击的气泡
+    }
+
+    // 持续生成气泡
+    setInterval(createBubble, 1000);
+
+    // 初始先生成几个
+    for(let i=0; i<6; i++) {
+        setTimeout(createBubble, Math.random() * 2000);
+    }
+
+    // 阻止手机双击缩放
+    document.addEventListener('touchstart', (e) => {
+        if (e.touches.length > 1) e.preventDefault();
+    }, { passive: false });
+</script>
+
+</body>
+</html>
